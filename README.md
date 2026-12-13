@@ -1,0 +1,58 @@
+# Chairman Tarun's Literature Committee
+
+A single-page book club app styled as a 1960s constructivist propaganda poster. Built with HTML, Tailwind CSS (CDN) and vanilla JavaScript, backed by Supabase.
+
+- **Schedule the next meeting:** enter your name, toggle availability on proposed dates, propose new ones.
+- **Nominate & vote:** submit books and cast a ranked ballot with Move Up / Move Down buttons (one ballot per person, updatable).
+- **Calculate Party Mandate:** instant-runoff tally with round-by-round results, eliminations and tie-break notes.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole app (markup, styles, JavaScript) |
+| `schema.sql` | Supabase tables and row-level security policies |
+| `Vly50G0MEQ.jpg` | Hero poster artwork (must sit next to `index.html`) |
+
+## Setup
+
+### 1. Create a Supabase project
+
+Sign up at [supabase.com](https://supabase.com) and create a new project.
+
+### 2. Run the SQL schema
+
+1. In your Supabase dashboard, open **SQL Editor → New query**.
+2. Paste the entire contents of `schema.sql` and click **Run**.
+
+This creates four tables (`meeting_dates`, `availability`, `books`, `ballots`) and enables row-level security with policies that let the public `anon` key read, insert and update (but not delete). The script is safe to re-run.
+
+### 3. Paste your Supabase URL and anon key
+
+1. In Supabase, go to **Project Settings → API**.
+2. Copy the **Project URL** and the **anon / public** key.
+3. Open `index.html` and find this block near the bottom, in the `<script>` section:
+
+   ```js
+   const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+   const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+   ```
+
+4. Replace the two placeholder values with yours.
+
+The anon key is designed to be public, but never put the `service_role` key in this file.
+
+### 4. Run it
+
+Open `index.html` in a browser, or host the folder on any static host (GitHub Pages, Netlify, Cloudflare Pages). If you serve it locally, `python3 -m http.server` works too.
+
+## How the vote works
+
+- Each ballot is an ordered array of book IDs, one ballot per voter name (updating overwrites it).
+- Books nominated after you vote are appended to the bottom of your ballot, marked **New**, until you save again.
+- Instant-runoff: each round counts every ballot for its highest-ranked remaining book. A book with more than 50% of active votes wins; otherwise the lowest is eliminated.
+- Elimination ties go to the book with the fewest round-one first-place votes. If still tied, one is eliminated at random and the round log says so.
+
+## Caveats
+
+This is an honor-system app for a friend group. There are no logins, so names are not authenticated, and anyone with the anon key can write rows.

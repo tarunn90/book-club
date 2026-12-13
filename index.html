@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chairman Tarun's Literature Committee</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { cream: '#F4EEDB', crimson: '#C81D11', ink: '#1A1A1A' },
+          fontFamily: { display: ['Anton', 'Impact', 'sans-serif'], body: ['Oswald', 'Arial Narrow', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+
+  <!-- Defined early so the <img> onerror handler can always find it -->
+  <script>
+    function posterFallback(img) {
+      const box = document.createElement('div');
+      box.className =
+        'mx-auto max-w-md w-full aspect-[3/4] border-4 border-dashed border-[#C81D11] bg-[#F4EEDB] ' +
+        'flex flex-col items-center justify-center text-center p-6 mb-6 font-display uppercase text-[#C81D11]';
+      box.innerHTML =
+        '<div class="text-6xl">★</div><div class="text-3xl mt-2">Poster Missing</div>' +
+        '<div class="font-body text-sm text-[#1A1A1A] mt-3 normal-case">Place <b>Vly50G0MEQ.jpg</b> next to index.html</div>';
+      img.replaceWith(box);
+    }
+  </script>
+
+  <style>
+    :root { --cream: #F4EEDB; --crimson: #C81D11; --ink: #1A1A1A; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Oswald', 'Arial Narrow', sans-serif;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(120, 90, 40, .10), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(120, 90, 40, .12), transparent 50%);
+    }
+    /* Distressed paper grain over everything (doesn't block clicks) */
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+      opacity: .35; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    .sunburst {
+      background: repeating-conic-gradient(from 0deg at 50% 62%, rgba(200,29,17,.16) 0deg 5deg, transparent 5deg 10deg);
+    }
+    .font-display { letter-spacing: .02em; }
+
+    .panel { border: 4px solid var(--ink); background: var(--cream); box-shadow: 8px 8px 0 var(--ink); }
+    .panel-head { background: var(--crimson); color: var(--cream); border-bottom: 4px solid var(--ink); }
+
+    .btn {
+      font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: .06em;
+      background: var(--crimson); color: var(--cream);
+      border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      padding: .45rem 1rem; cursor: pointer; transition: transform .06s, box-shadow .06s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--ink); }
+    .btn-ink   { background: var(--ink); }
+    .btn-ghost { background: var(--cream); color: var(--ink); }
+    .btn-sm    { padding: .2rem .6rem; font-size: .85rem; box-shadow: 3px 3px 0 var(--ink); }
+
+    .field {
+      width: 100%; background: #FBF7EA; color: var(--ink);
+      border: 3px solid var(--ink); padding: .5rem .7rem; font-size: 1rem; font-family: inherit;
+    }
+    .field:focus { outline: 3px solid var(--crimson); outline-offset: 1px; }
+    label.lbl { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; }
+
+    .ribbon {
+      background: var(--crimson); color: var(--cream); border: 4px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%);
+    }
+    .bar-track { background: #E6DDBF; border: 3px solid var(--ink); }
+    .bar-fill  { background: var(--crimson); height: 100%; transition: width .5s ease; }
+    .chip { border: 2px solid var(--ink); background: #FBF7EA; padding: 0 .45rem; font-size: .8rem; text-transform: uppercase; }
+    .stamp { border: 4px double var(--crimson); color: var(--crimson); transform: rotate(-4deg); }
+  </style>
+</head>
+
+<body class="min-h-screen">
+  <div id="toast" class="fixed left-1/2 top-4 z-[60] hidden -translate-x-1/2 border-4 border-ink bg-crimson px-5 py-2 font-display uppercase text-cream shadow-[5px_5px_0_#1A1A1A]"></div>
+
+  <!-- ============================== HERO ============================== -->
+  <header class="sunburst border-b-8 border-ink px-4 pb-10 pt-8 text-center">
+    <p class="font-display text-sm uppercase tracking-[.3em] text-crimson">Committee of Literary Affairs · Est. 1967</p>
+    <h1 class="mx-auto mt-2 max-w-3xl font-display text-5xl uppercase leading-none text-ink sm:text-7xl">
+      Chairman Tarun's <span class="text-crimson">Literature</span> Committee
+    </h1>
+
+    <figure class="relative mx-auto mt-8 max-w-md">
+      <div class="-rotate-1 border-[10px] border-ink bg-ink p-1 shadow-[12px_12px_0_rgba(26,26,26,.55)]"
+           style="filter: contrast(1.05) sepia(.12);">
+        <img src="Vly50G0MEQ.jpg" alt="Chairman Tarun's Literature Committee"
+             class="mx-auto max-w-md w-full border-4 border-[#1A1A1A] shadow-[8px_8px_0px_#1A1A1A] rounded-sm mb-6"
+             style="margin-bottom:0" onerror="posterFallback(this)" />
+      </div>
+      <figcaption class="ribbon absolute -bottom-5 left-1/2 w-[110%] -translate-x-1/2 px-8 py-2 font-display text-sm uppercase tracking-widest sm:text-lg">
+        ★ THE PEOPLE'S STUDY GROUP — IN SESSION ★
+      </figcaption>
+    </figure>
+
+    <!-- Comrade identification -->
+    <div class="panel mx-auto mt-14 max-w-xl p-4 text-left">
+      <label for="member-name" class="lbl">Identify yourself, comrade</label>
+      <div class="mt-1 flex gap-2">
+        <input id="member-name" class="field" maxlength="40" placeholder="Your name" autocomplete="nickname" />
+        <button id="save-name" class="btn">Report</button>
+      </div>
+      <p id="name-status" class="mt-2 text-sm uppercase text-crimson"></p>
+    </div>
+
+    <p id="config-warning" class="mx-auto mt-4 hidden max-w-xl border-4 border-ink bg-crimson p-3 font-display uppercase text-cream">
+      Supabase not configured — edit SUPABASE_URL and SUPABASE_ANON_KEY in this file.
+    </p>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-14 px-4 py-12">
+
+    <!-- ===================== 1. SCHEDULE ===================== -->
+    <section class="panel">
+      <div class="panel-head px-5 py-3">
+        <h2 class="font-display text-3xl uppercase sm:text-4xl">★ Schedule the Next Committee Meeting</h2>
+      </div>
+      <div class="p-5">
+        <p class="mb-4 text-lg">Mark the dates you can attend. The most-attended date glows with the Party's favour.</p>
+        <div id="dates-list" class="grid gap-4 sm:grid-cols-2"></div>
+
+        <form id="date-form" class="mt-6 flex flex-col gap-3 border-t-4 border-dashed border-ink pt-5 sm:flex-row sm:items-end">
+          <div class="flex-1">
+            <label for="new-date" class="lbl">Propose a new date</label>
+            <input id="new-date" type="datetime-local" class="field" required />
+          </div>
+          <button class="btn" type="submit">Propose Date</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== 2. NOMINATE & VOTE ===================== -->
+    <section class="panel">
+      <div class="panel-head px-5 py-3">
+        <h2 class="font-display text-3xl uppercase sm:text-4xl">★ Nominate &amp; Vote on Party Literature</h2>
+      </div>
+
+      <div class="grid gap-8 p-5 lg:grid-cols-2">
+        <!-- Nominate -->
+        <div>
+          <h3 class="mb-3 font-display text-2xl uppercase text-crimson">Nominate a Book</h3>
+          <form id="book-form" class="space-y-3">
+            <div>
+              <label for="book-title" class="lbl">Title</label>
+              <input id="book-title" class="field" maxlength="150" required />
+            </div>
+            <div>
+              <label for="book-author" class="lbl">Author</label>
+              <input id="book-author" class="field" maxlength="100" required />
+            </div>
+            <div>
+              <label for="book-pitch" class="lbl">Your pitch to the Committee</label>
+              <textarea id="book-pitch" class="field" rows="3" maxlength="600"></textarea>
+            </div>
+            <button class="btn" type="submit">Submit Nomination</button>
+          </form>
+
+          <h3 class="mb-3 mt-8 font-display text-2xl uppercase text-crimson">Nominated Works</h3>
+          <ul id="books-list" class="space-y-3"></ul>
+        </div>
+
+        <!-- Ballot -->
+        <div>
+          <h3 class="mb-1 font-display text-2xl uppercase text-crimson">Your Ranked Ballot</h3>
+          <p id="ballot-status" class="mb-3 text-sm uppercase"></p>
+          <ol id="ballot-list" class="space-y-2"></ol>
+          <button id="save-ballot" class="btn mt-4" disabled>Cast / Update Ballot</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. MANDATE ===================== -->
+    <section class="panel">
+      <div class="panel-head px-5 py-3">
+        <h2 class="font-display text-3xl uppercase sm:text-4xl">★ Calculate Party Mandate</h2>
+      </div>
+      <div class="p-5">
+        <p class="mb-4 text-lg">
+          Instant-runoff tabulation of every ballot on file. Ties for elimination go to the book with the fewest
+          first-place votes; if still tied, fate decides.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <button id="calc-mandate" class="btn btn-ink">Calculate Mandate</button>
+          <button id="refresh" class="btn btn-ghost">Refresh Data</button>
+        </div>
+        <div id="mandate-out" class="mt-6 space-y-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t-8 border-ink bg-crimson py-6 text-center font-display uppercase tracking-widest text-cream">
+    ★ Read together. Argue together. Snack together. ★
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /* ===================================================================
+       CONFIG — paste your project values (Supabase → Project Settings → API)
+       =================================================================== */
+    const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+
+    const NAME_KEY = 'tarun_committee_name';
+    const CONFIGURED = !SUPABASE_URL.includes('YOUR-PROJECT');
+    const sb = CONFIGURED ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    /* ============================ STATE ============================= */
+    const state = {
+      name: localStorage.getItem(NAME_KEY) || '',
+      dates: [],
+      availability: [],
+      books: [],
+      ballots: [],
+      order: [],        // the user's working ballot order (array of book ids)
+      dirty: false,     // unsaved local reordering
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function requireName() {
+      if (!state.name) { toast('Identify yourself first, comrade'); $('member-name').focus(); return false; }
+      return true;
+    }
+
+    const fmtDate = (iso) =>
+      new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    /* ============================ DATA ============================== */
+    async function loadAll() {
+      if (!CONFIGURED) return;
+      const [d, a, b, v] = await Promise.all([
+        sb.from('meeting_dates').select('*').order('proposed_for'),
+        sb.from('availability').select('*'),
+        sb.from('books').select('*').order('created_at'),
+        sb.from('ballots').select('*'),
+      ]);
+      const failed = [d, a, b, v].find((r) => r.error);
+      if (failed) { console.error(failed.error); toast('Could not reach the database'); return; }
+      state.dates = d.data; state.availability = a.data; state.books = b.data; state.ballots = v.data;
+      syncOrder();
+      renderAll();
+    }
+
+    /** Build the user's working ballot: saved order first, then any books they haven't ranked yet. */
+    function syncOrder() {
+      const ids = new Set(state.books.map((b) => b.id));
+      const mine = state.ballots.find((x) => x.voter_name === state.name);
+      const base = state.dirty ? state.order : mine ? mine.ranking : [];
+      const kept = base.filter((id) => ids.has(id));
+      const missing = state.books.map((b) => b.id).filter((id) => !kept.includes(id));
+      state.order = [...kept, ...missing];
+    }
+
+    /* ========================== SCHEDULING ========================== */
+    function renderDates() {
+      const box = $('dates-list');
+      if (!state.dates.length) {
+        box.innerHTML = '<p class="font-display text-xl uppercase text-crimson">No dates proposed. Be the first, comrade.</p>';
+        return;
+      }
+      const counts = state.dates.map((d) => state.availability.filter((a) => a.date_id === d.id && a.available).length);
+      const best = Math.max(...counts);
+
+      box.innerHTML = state.dates.map((d, i) => {
+        const rows = state.availability.filter((a) => a.date_id === d.id && a.available);
+        const mine = rows.some((r) => r.member_name === state.name);
+        const isBest = best > 0 && counts[i] === best;
+        return `
+          <article class="border-4 border-ink p-4 ${isBest ? 'bg-[#F7D9A8]' : 'bg-[#FBF7EA]'}">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display text-2xl uppercase leading-tight">${esc(fmtDate(d.proposed_for))}</h3>
+              ${isBest ? '<span class="stamp px-2 font-display text-sm uppercase">Favoured</span>' : ''}
+            </div>
+            <p class="text-sm uppercase opacity-70">Proposed by ${esc(d.proposed_by)}</p>
+            <p class="mt-2 font-display text-lg uppercase text-crimson">${counts[i]} comrade${counts[i] === 1 ? '' : 's'} available</p>
+            <div class="mt-1 flex min-h-[1.75rem] flex-wrap gap-1">
+              ${rows.map((r) => `<span class="chip">${esc(r.member_name)}</span>`).join('')}
+            </div>
+            <button class="btn btn-sm mt-3 ${mine ? '' : 'btn-ghost'}" data-toggle-date="${d.id}">
+              ${mine ? '✔ I can attend' : '✘ Not marked'}
+            </button>
+          </article>`;
+      }).join('');
+    }
+
+    async function toggleAvailability(dateId) {
+      if (!requireName()) return;
+      const existing = state.availability.find((a) => a.date_id === dateId && a.member_name === state.name);
+      const { error } = await sb.from('availability').upsert(
+        { date_id: dateId, member_name: state.name, available: !(existing && existing.available), updated_at: new Date().toISOString() },
+        { onConflict: 'date_id,member_name' }
+      );
+      if (error) return toast('Failed to record availability');
+      loadAll();
+    }
+
+    async function proposeDate(e) {
+      e.preventDefault();
+      if (!requireName()) return;
+      const value = $('new-date').value;
+      if (!value) return;
+      const { error } = await sb.from('meeting_dates').insert({
+        proposed_for: new Date(value).toISOString(),
+        proposed_by: state.name,
+      });
+      if (error) return toast(error.code === '23505' ? 'That date is already proposed' : 'Failed to propose date');
+      $('new-date').value = '';
+      toast('Date proposed');
+      loadAll();
+    }
+
+    /* ======================= NOMINATIONS & BALLOT ==================== */
+    function renderBooks() {
+      const ul = $('books-list');
+      if (!state.books.length) {
+        ul.innerHTML = '<li class="font-display text-xl uppercase text-crimson">No works nominated yet.</li>';
+        return;
+      }
+      ul.innerHTML = state.books.map((b) => `
+        <li class="border-4 border-ink bg-[#FBF7EA] p-3">
+          <p class="font-display text-xl uppercase leading-tight">${esc(b.title)}</p>
+          <p class="text-sm uppercase text-crimson">by ${esc(b.author)}</p>
+          ${b.pitch ? `<p class="mt-1">${esc(b.pitch)}</p>` : ''}
+          <p class="mt-1 text-xs uppercase opacity-60">Nominated by ${esc(b.nominated_by)}</p>
+        </li>`).join('');
+    }
+
+    async function nominateBook(e) {
+      e.preventDefault();
+      if (!requireName()) return;
+      const { error } = await sb.from('books').insert({
+        title: $('book-title').value.trim(),
+        author: $('book-author').value.trim(),
+        pitch: $('book-pitch').value.trim(),
+        nominated_by: state.name,
+      });
+      if (error) return toast(error.code === '23505' ? 'That book is already nominated' : 'Failed to submit nomination');
+      e.target.reset();
+      toast('Nomination accepted');
+      loadAll();
+    }
+
+    function renderBallot() {
+      const list = $('ballot-list');
+      const mine = state.ballots.find((x) => x.voter_name === state.name);
+      const titleOf = Object.fromEntries(state.books.map((b) => [b.id, b]));
+      const unranked = new Set(
+        mine ? state.order.filter((id) => !mine.ranking.includes(id)) : []
+      );
+
+      if (!state.books.length) {
+        list.innerHTML = '<li class="font-display text-xl uppercase text-crimson">Nominate a book to begin ranking.</li>';
+      } else {
+        list.innerHTML = state.order.map((id, i) => {
+          const b = titleOf[id];
+          return `
+            <li class="flex items-center gap-2 border-4 border-ink bg-[#FBF7EA] p-2">
+              <span class="w-9 text-center font-display text-3xl text-crimson">${i + 1}</span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-display text-lg uppercase leading-tight">${esc(b.title)}</p>
+                <p class="truncate text-xs uppercase opacity-70">${esc(b.author)}
+                  ${unranked.has(id) ? '<span class="ml-1 bg-crimson px-1 text-cream">New</span>' : ''}</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <button class="btn btn-sm btn-ghost" data-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>▲ Up</button>
+                <button class="btn btn-sm btn-ghost" data-move="down" data-i="${i}" ${i === state.order.length - 1 ? 'disabled' : ''}>▼ Down</button>
+              </div>
+            </li>`;
+        }).join('');
+      }
+
+      const status = $('ballot-status');
+      if (!state.name) status.textContent = 'Identify yourself above to cast a ballot.';
+      else if (unranked.size) status.textContent = `★ ${unranked.size} new nomination${unranked.size > 1 ? 's' : ''} appended — review and update your ballot.`;
+      else if (state.dirty) status.textContent = 'Unsaved changes to your ballot.';
+      else if (mine) status.textContent = `Ballot on file · updated ${fmtDate(mine.updated_at)}`;
+      else status.textContent = 'No ballot on file. Put your favourite on top.';
+
+      $('save-ballot').disabled = !state.name || !state.books.length || (!state.dirty && !unranked.size && !!mine);
+      $('save-ballot').textContent = mine ? 'Update Ballot' : 'Cast Ballot';
+    }
+
+    function moveBook(i, dir) {
+      const j = dir === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= state.order.length) return;
+      [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+      state.dirty = true;
+      renderBallot();
+    }
+
+    async function saveBallot() {
+      if (!requireName()) return;
+      const { error } = await sb.from('ballots').upsert(
+        { voter_name: state.name, ranking: state.order, updated_at: new Date().toISOString() },
+        { onConflict: 'voter_name' }
+      );
+      if (error) return toast('Failed to save ballot');
+      state.dirty = false;
+      toast('Ballot recorded');
+      loadAll();
+    }
+
+    /* ===================== INSTANT-RUNOFF TALLY ====================== */
+    /**
+     * Pure function: no DOM, no database.
+     * books:   [{id, title, ...}]
+     * ballots: [{voter_name, ranking: [bookId, ...]}]
+     * Returns { rounds, winnerId, firstPlace }.
+     */
+    function runInstantRunoff(books, ballots) {
+      const name = Object.fromEntries(books.map((b) => [b.id, b.title]));
+      const rankings = ballots.map((b) => b.ranking);
+      let active = new Set(books.map((b) => b.id));
+
+      const tallyRound = () => {
+        const tallies = new Map([...active].map((id) => [id, 0]));
+        let exhausted = 0;
+        for (const r of rankings) {
+          const pick = r.find((id) => active.has(id));
+          if (pick) tallies.set(pick, tallies.get(pick) + 1);
+          else exhausted++;
+        }
+        return { tallies, exhausted };
+      };
+
+      // Initial first-place votes (used for tie-breaking) = round-1 tallies with every book active
+      const firstPlace = tallyRound().tallies;
+      const rounds = [];
+
+      while (active.size > 0) {
+        const { tallies, exhausted } = tallyRound();
+        const entries = [...tallies.entries()].sort((a, b) => b[1] - a[1]);
+        const total = entries.reduce((n, [, c]) => n + c, 0);
+        const [leaderId, leaderVotes] = entries[0];
+        const round = {
+          number: rounds.length + 1,
+          tallies: entries.map(([id, votes]) => ({ id, title: name[id], votes })),
+          total, exhausted, eliminatedId: null, note: null, winnerId: null,
+        };
+
+        if (active.size === 1 || leaderVotes * 2 > total) {
+          round.winnerId = leaderId;
+          rounds.push(round);
+          return { rounds, winnerId: leaderId, firstPlace };
+        }
+
+        // Eliminate the lowest tally
+        const low = entries[entries.length - 1][1];
+        let tied = entries.filter(([, c]) => c === low).map(([id]) => id);
+        const notes = [];
+
+        if (tied.length > 1) {
+          notes.push(`Tie for last at ${low} vote${low === 1 ? '' : 's'}: ${tied.map((id) => name[id]).join(', ')}.`);
+          const minFirst = Math.min(...tied.map((id) => firstPlace.get(id)));
+          const narrowed = tied.filter((id) => firstPlace.get(id) === minFirst);
+          if (narrowed.length === 1) {
+            notes.push(`Broken by fewest initial first-place votes (${minFirst}).`);
+          } else {
+            notes.push(`Still tied on initial first-place votes (${minFirst}); eliminated at random.`);
+          }
+          tied = narrowed;
+        }
+        const out = tied[Math.floor(Math.random() * tied.length)];
+        round.eliminatedId = out;
+        round.note = notes.length ? notes.join(' ') : null;
+        rounds.push(round);
+        active.delete(out);
+      }
+      return { rounds, winnerId: null, firstPlace };
+    }
+
+    function renderMandate() {
+      const out = $('mandate-out');
+      if (!state.books.length) { out.innerHTML = '<p class="font-display text-xl uppercase text-crimson">No books nominated.</p>'; return; }
+      if (!state.ballots.length) { out.innerHTML = '<p class="font-display text-xl uppercase text-crimson">No ballots cast. The people have not spoken.</p>'; return; }
+
+      const { rounds, winnerId } = runInstantRunoff(state.books, state.ballots);
+      const titleOf = Object.fromEntries(state.books.map((b) => [b.id, b]));
+
+      const roundHtml = rounds.map((r) => {
+        const max = Math.max(1, ...r.tallies.map((t) => t.votes));
+        return `
+          <article class="border-4 border-ink bg-[#FBF7EA] p-4">
+            <h4 class="font-display text-2xl uppercase">Round ${r.number}
+              <span class="ml-2 font-body text-sm normal-case opacity-70">${r.total} active vote${r.total === 1 ? '' : 's'}${r.exhausted ? ` · ${r.exhausted} exhausted` : ''}</span>
+            </h4>
+            <div class="mt-3 space-y-2">
+              ${r.tallies.map((t) => `
+                <div>
+                  <div class="flex justify-between text-sm uppercase">
+                    <span class="${t.id === r.eliminatedId ? 'line-through opacity-60' : ''}">${esc(t.title)}</span>
+                    <span class="font-display">${t.votes}</span>
+                  </div>
+                  <div class="bar-track h-5"><div class="bar-fill" style="width:${(t.votes / max) * 100}%"></div></div>
+                </div>`).join('')}
+            </div>
+            ${r.eliminatedId ? `<p class="mt-3 font-display uppercase text-crimson">✘ Eliminated: ${esc(titleOf[r.eliminatedId].title)}</p>` : ''}
+            ${r.note ? `<p class="mt-1 text-sm italic">${esc(r.note)}</p>` : ''}
+            ${r.winnerId ? `<p class="mt-3 font-display uppercase text-crimson">★ Majority secured${r.total ? ` (${Math.round((r.tallies[0].votes / r.total) * 100)}%)` : ''}</p>` : ''}
+          </article>`;
+      }).join('');
+
+      const w = titleOf[winnerId];
+      out.innerHTML = `
+        <div class="sunburst border-4 border-ink p-6 text-center">
+          <p class="font-display uppercase tracking-widest">The Party Mandates</p>
+          <p class="my-2 font-display text-4xl uppercase leading-tight text-crimson sm:text-5xl">${esc(w.title)}</p>
+          <p class="text-lg uppercase">by ${esc(w.author)}</p>
+          <p class="mt-2 text-sm uppercase opacity-70">Tabulated from ${state.ballots.length} ballot${state.ballots.length === 1 ? '' : 's'}</p>
+        </div>
+        ${roundHtml}`;
+    }
+
+    /* ============================ WIRING ============================ */
+    function renderAll() {
+      renderDates();
+      renderBooks();
+      renderBallot();
+    }
+
+    function saveName() {
+      const v = $('member-name').value.trim().slice(0, 40);
+      if (!v) return toast('A comrade needs a name');
+      state.name = v;
+      state.dirty = false;
+      localStorage.setItem(NAME_KEY, v);
+      $('name-status').textContent = `★ Welcome, Comrade ${v}`;
+      syncOrder();
+      renderAll();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      $('member-name').value = state.name;
+      if (state.name) $('name-status').textContent = `★ Welcome back, Comrade ${state.name}`;
+      if (!CONFIGURED) $('config-warning').classList.remove('hidden');
+
+      $('save-name').addEventListener('click', saveName);
+      $('member-name').addEventListener('keydown', (e) => e.key === 'Enter' && saveName());
+      $('date-form').addEventListener('submit', proposeDate);
+      $('book-form').addEventListener('submit', nominateBook);
+      $('save-ballot').addEventListener('click', saveBallot);
+      $('calc-mandate').addEventListener('click', async () => { await loadAll(); renderMandate(); });
+      $('refresh').addEventListener('click', loadAll);
+
+      // Event delegation for dynamically rendered buttons
+      $('dates-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-date]');
+        if (btn) toggleAvailability(btn.dataset.toggleDate);
+      });
+      $('ballot-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-move]');
+        if (btn && !btn.disabled) moveBook(Number(btn.dataset.i), btn.dataset.move);
+      });
+
+      renderAll();
+      loadAll();
+    });
+  </script>
+</body>
+</html>
