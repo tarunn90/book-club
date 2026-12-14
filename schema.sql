@@ -46,16 +46,21 @@ create table if not exists public.ballots (
 
 -- Row Level Security -----------------------------------------------------------
 -- This is an honor-system app for friends (no logins), so the public "anon" key
--- may read, insert and update. Nobody can delete through the API.
+-- may read, insert and update (except meeting dates, see below). Nobody can
+-- delete through the API.
+--
+-- MEETING DATES ARE HOST-ONLY: the anon key can READ meeting_dates but has no
+-- INSERT policy, so the website cannot add dates. The host adds them in the
+-- Supabase dashboard (Table Editor → meeting_dates → Insert row) or in the SQL
+-- Editor, which bypass RLS. See "Adding meeting dates" in the README.
 alter table public.meeting_dates enable row level security;
 alter table public.availability  enable row level security;
 alter table public.books         enable row level security;
 alter table public.ballots       enable row level security;
 
 drop policy if exists "dates read"    on public.meeting_dates;
-drop policy if exists "dates insert"  on public.meeting_dates;
+drop policy if exists "dates insert"  on public.meeting_dates;  -- removes the old public insert rule on re-run
 create policy "dates read"   on public.meeting_dates for select to anon using (true);
-create policy "dates insert" on public.meeting_dates for insert to anon with check (true);
 
 drop policy if exists "avail read"    on public.availability;
 drop policy if exists "avail insert"  on public.availability;

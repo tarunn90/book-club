@@ -2,7 +2,7 @@
 
 A single-page book club app styled as a 1960s constructivist propaganda poster. Built with HTML, Tailwind CSS (CDN) and vanilla JavaScript, backed by Supabase.
 
-- **Schedule the next meeting:** enter your name, toggle availability on proposed dates, propose new ones.
+- **Schedule the next meeting:** enter your name and toggle your availability on the dates the host has proposed. Only the host can add dates (see below).
 - **Nominate & vote:** submit books and cast a ranked ballot with Move Up / Move Down buttons (one ballot per person, updatable).
 - **Calculate Party Mandate:** instant-runoff tally with round-by-round results, eliminations and tie-break notes.
 
@@ -25,7 +25,7 @@ Sign up at [supabase.com](https://supabase.com) and create a new project.
 1. In your Supabase dashboard, open **SQL Editor → New query**.
 2. Paste the entire contents of `schema.sql` and click **Run**.
 
-This creates four tables (`meeting_dates`, `availability`, `books`, `ballots`) and enables row-level security with policies that let the public `anon` key read, insert and update (but not delete). The script is safe to re-run.
+This creates four tables (`meeting_dates`, `availability`, `books`, `ballots`) and enables row-level security with policies that let the public `anon` key read, insert and update (but not delete). The exception is `meeting_dates`, which the public key can only read. The script is safe to re-run.
 
 ### 3. Paste your Supabase URL and anon key
 
@@ -46,6 +46,20 @@ The anon key is designed to be public, but never put the `service_role` key in t
 
 Open `index.html` in a browser, or host the folder on any static host (GitHub Pages, Netlify, Cloudflare Pages). If you serve it locally, `python3 -m http.server` works too.
 
+## Adding meeting dates (host only)
+
+The website has no form for adding dates, and the database rejects date inserts from the public key. Only someone signed in to the Supabase dashboard can add them:
+
+- **Table Editor:** open `meeting_dates`, click **Insert → Insert row**, fill in `proposed_for` (date and time) and `proposed_by` (your name), and save.
+- **SQL Editor:** run this, changing the date and time (the `-08` is the UTC offset, so use `-07` in summer):
+
+  ```sql
+  insert into public.meeting_dates (proposed_for, proposed_by)
+  values ('2027-01-09 18:30:00-08', 'Tarun');
+  ```
+
+Everyone else then sees the new date on the site and can mark their availability. Picking the winning date is done offline; the app only shows who can attend each date.
+
 ## How the vote works
 
 - Each ballot is an ordered array of book IDs, one ballot per voter name (updating overwrites it).
@@ -55,4 +69,4 @@ Open `index.html` in a browser, or host the folder on any static host (GitHub Pa
 
 ## Caveats
 
-This is an honor-system app for a friend group. There are no logins, so names are not authenticated, and anyone with the anon key can write rows.
+This is an honor-system app for a friend group. There are no logins, so names are not authenticated, and anyone with the anon key can add books and availability and cast ballots under any name. Only meeting dates are protected: they can be added solely through the Supabase dashboard.

@@ -138,16 +138,8 @@
         <h2 class="font-display text-3xl uppercase sm:text-4xl">★ Schedule the Next Committee Meeting</h2>
       </div>
       <div class="p-5">
-        <p class="mb-4 text-lg">Mark the dates you can attend. The most-attended date glows with the Party's favour.</p>
+        <p class="mb-4 text-lg">The Chairman proposes the dates. Mark the ones you can attend, and the most-attended date glows with the Party's favour.</p>
         <div id="dates-list" class="grid gap-4 sm:grid-cols-2"></div>
-
-        <form id="date-form" class="mt-6 flex flex-col gap-3 border-t-4 border-dashed border-ink pt-5 sm:flex-row sm:items-end">
-          <div class="flex-1">
-            <label for="new-date" class="lbl">Propose a new date</label>
-            <input id="new-date" type="datetime-local" class="field" required />
-          </div>
-          <button class="btn" type="submit">Propose Date</button>
-        </form>
       </div>
     </section>
 
@@ -287,7 +279,7 @@
     function renderDates() {
       const box = $('dates-list');
       if (!state.dates.length) {
-        box.innerHTML = '<p class="font-display text-xl uppercase text-crimson">No dates proposed. Be the first, comrade.</p>';
+        box.innerHTML = '<p class="font-display text-xl uppercase text-crimson">No dates on the calendar yet. The Chairman will announce them soon.</p>';
         return;
       }
       const counts = state.dates.map((d) => state.availability.filter((a) => a.date_id === d.id && a.available).length);
@@ -323,21 +315,6 @@
         { onConflict: 'date_id,member_name' }
       );
       if (error) return toast('Failed to record availability');
-      loadAll();
-    }
-
-    async function proposeDate(e) {
-      e.preventDefault();
-      if (!requireName()) return;
-      const value = $('new-date').value;
-      if (!value) return;
-      const { error } = await sb.from('meeting_dates').insert({
-        proposed_for: new Date(value).toISOString(),
-        proposed_by: state.name,
-      });
-      if (error) return toast(error.code === '23505' ? 'That date is already proposed' : 'Failed to propose date');
-      $('new-date').value = '';
-      toast('Date proposed');
       loadAll();
     }
 
@@ -568,7 +545,6 @@
 
       $('save-name').addEventListener('click', saveName);
       $('member-name').addEventListener('keydown', (e) => e.key === 'Enter' && saveName());
-      $('date-form').addEventListener('submit', proposeDate);
       $('book-form').addEventListener('submit', nominateBook);
       $('save-ballot').addEventListener('click', saveBallot);
       $('calc-mandate').addEventListener('click', async () => { await loadAll(); renderMandate(); });
