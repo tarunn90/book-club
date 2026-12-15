@@ -36,6 +36,11 @@ create table if not exists public.books (
 create unique index if not exists books_title_author_uniq
   on public.books (lower(title), lower(author));
 
+-- One nomination per person (case-insensitive on the name they entered).
+-- To let someone re-nominate, delete their row in the Table Editor.
+create unique index if not exists books_one_per_nominator
+  on public.books (lower(trim(nominated_by)));
+
 -- 4) Ranked-choice ballots: ONE per voter, ordered array of book IDs -----------
 create table if not exists public.ballots (
   id          uuid primary key default gen_random_uuid(),

@@ -3,7 +3,7 @@
 A single-page book club app styled as a 1960s constructivist propaganda poster. Built with HTML, Tailwind CSS (CDN) and vanilla JavaScript, backed by Supabase.
 
 - **Schedule the next meeting:** enter your name and toggle your availability on the dates the host has proposed. Only the host can add dates (see below).
-- **Nominate & vote:** submit books and cast a ranked ballot with Move Up / Move Down buttons (one ballot per person, updatable).
+- **Nominate & vote:** submit one book each (enforced by the database, by name) and cast a ranked ballot with Move Up / Move Down buttons (one ballot per person, updatable).
 - **Calculate Party Mandate:** instant-runoff tally with round-by-round results, eliminations and tie-break notes.
 
 ## Files

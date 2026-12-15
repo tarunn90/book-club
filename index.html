@@ -152,7 +152,9 @@
       <div class="grid gap-8 p-5 lg:grid-cols-2">
         <!-- Nominate -->
         <div>
-          <h3 class="mb-3 font-display text-2xl uppercase text-crimson">Nominate a Book</h3>
+          <h3 class="mb-1 font-display text-2xl uppercase text-crimson">Nominate a Book</h3>
+          <p class="mb-3 text-sm uppercase">One nomination per comrade.</p>
+          <p id="nomination-locked" class="mb-3 hidden border-4 border-ink bg-[#F7D9A8] p-3 font-display uppercase"></p>
           <form id="book-form" class="space-y-3">
             <div>
               <label for="book-title" class="lbl">Title</label>
@@ -323,7 +325,16 @@
     }
 
     /* ======================= NOMINATIONS & BALLOT ==================== */
+    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
     function renderBooks() {
+      // One nomination per person: swap the form for a note once this user has nominated.
+      const mine = state.name && state.books.find((b) => sameName(b.nominated_by, state.name));
+      $('book-form').classList.toggle('hidden', !!mine);
+      const locked = $('nomination-locked');
+      locked.classList.toggle('hidden', !mine);
+      if (mine) locked.textContent = `★ Your nomination is filed: ${mine.title}, by ${mine.author}`;
+
       const ul = $('books-list');
       if (!state.books.length) {
         ul.innerHTML = '<li class="font-display text-xl uppercase text-crimson">No works nominated yet.</li>';
@@ -347,7 +358,12 @@
         pitch: $('book-pitch').value.trim(),
         nominated_by: state.name,
       });
-      if (error) return toast(error.code === '23505' ? 'That book is already nominated' : 'Failed to submit nomination');
+      if (error) {
+        if (error.code !== '23505') return toast('Failed to submit nomination');
+        const onePerPerson = (error.message || '').includes('books_one_per_nominator');
+        toast(onePerPerson ? 'You have already nominated a book' : 'That book is already nominated');
+        return loadAll();
+      }
       e.target.reset();
       toast('Nomination accepted');
       loadAll();
