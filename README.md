@@ -50,13 +50,16 @@ Open `index.html` in a browser, or host the folder on any static host (GitHub Pa
 
 The website has no form for adding dates, and the database rejects date inserts from the public key. Only someone signed in to the Supabase dashboard can add them:
 
-- **Table Editor:** open `meeting_dates`, click **Insert → Insert row**, fill in `proposed_for` (date and time) and `proposed_by` (your name), and save.
-- **SQL Editor:** run this, changing the date and time (the `-08` is the UTC offset, so use `-07` in summer):
+- **Table Editor:** open `meeting_dates`, click **Insert → Insert row**, fill in `proposed_for` and `proposed_by` (your name), and save.
+- **SQL Editor:** run this, changing the dates:
 
   ```sql
-  insert into public.meeting_dates (proposed_for, proposed_by)
-  values ('2027-01-09 18:30:00-08', 'Tarun');
+  insert into public.meeting_dates (proposed_for, proposed_by) values
+    ('2027-03-06 12:00:00-08', 'Tarun'),
+    ('2027-03-07 12:00:00-08', 'Tarun');
   ```
+
+The site shows each date as a day only, in Pacific time, so enter every date at noon Pacific (`12:00:00-08` in winter, `12:00:00-07` from mid-March to early November). Noon keeps the day from shifting for anyone viewing in another timezone.
 
 Everyone else then sees the new date on the site and can mark their availability. Picking the winning date is done offline; the app only shows who can attend each date.
 
