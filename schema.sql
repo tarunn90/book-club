@@ -52,8 +52,8 @@ create table if not exists public.ballots (
 
 -- Row Level Security -----------------------------------------------------------
 -- This is an honor-system app for friends (no logins), so the public "anon" key
--- may read, insert and update (except meeting dates, see below). Nobody can
--- delete through the API.
+-- may read, insert and update (except meeting dates, see below). The only thing
+-- it can delete is a book nomination (so people can withdraw theirs).
 --
 -- MEETING DATES ARE HOST-ONLY: the anon key can READ meeting_dates but has no
 -- INSERT policy, so the website cannot add dates. The host adds them in the
@@ -78,9 +78,12 @@ create policy "avail update" on public.availability for update to anon using (tr
 drop policy if exists "books read"    on public.books;
 drop policy if exists "books insert"  on public.books;
 drop policy if exists "books update"  on public.books;
+drop policy if exists "books delete"  on public.books;
 create policy "books read"   on public.books for select to anon using (true);
 create policy "books insert" on public.books for insert to anon with check (true);
 create policy "books update" on public.books for update to anon using (true) with check (true);
+create policy "books delete" on public.books for delete to anon using (true);
+grant delete on public.books to anon;
 
 -- The public key may edit a nomination's content but never who nominated it.
 revoke update on public.books from anon;

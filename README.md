@@ -3,7 +3,7 @@
 A single-page book club app styled as a 1960s constructivist propaganda poster. Built with HTML, Tailwind CSS (CDN) and vanilla JavaScript, backed by Supabase.
 
 - **Schedule the next meeting:** enter your name and toggle your availability on the dates the host has proposed. Only the host can add dates (see below).
-- **Nominate & vote:** submit one book each (enforced by the database, by name), edit it any time, and cast a ranked ballot with Move Up / Move Down buttons (one ballot per person, updatable).
+- **Nominate & vote:** submit one book each (enforced by the database, by name), edit or withdraw it any time, and cast a ranked ballot with Move Up / Move Down buttons (one ballot per person, updatable).
 - **Calculate Party Mandate:** instant-runoff tally with round-by-round results, eliminations and tie-break notes.
 
 ## Files
@@ -72,4 +72,4 @@ Everyone else then sees the new date on the site and can mark their availability
 
 ## Caveats
 
-This is an honor-system app for a friend group. There are no logins, so names are not authenticated, and anyone with the anon key can add books and availability and cast ballots under any name. Only meeting dates are protected: they can be added solely through the Supabase dashboard.
+This is an honor-system app for a friend group. There are no logins, so names are not authenticated, and anyone with the anon key can add, edit or delete book nominations, mark availability and cast ballots under any name. Only meeting dates are protected: they can be added solely through the Supabase dashboard.

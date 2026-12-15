@@ -168,7 +168,10 @@
               <label for="book-pitch" class="lbl">Your pitch to the Committee</label>
               <textarea id="book-pitch" class="field" rows="3" maxlength="600"></textarea>
             </div>
-            <button id="book-submit" class="btn" type="submit">Submit Nomination</button>
+            <div class="flex flex-wrap gap-3">
+              <button id="book-submit" class="btn" type="submit">Submit Nomination</button>
+              <button id="book-delete" class="btn btn-ink hidden" type="button">Withdraw Nomination</button>
+            </div>
           </form>
 
           <h3 class="mb-3 mt-8 font-display text-2xl uppercase text-crimson">Nominated Works</h3>
@@ -335,6 +338,7 @@
       note.classList.toggle('hidden', !mine);
       if (mine) note.textContent = `★ Your nomination is filed: ${mine.title}, by ${mine.author}. Edit below to replace it.`;
       $('book-submit').textContent = mine ? 'Update My Nomination' : 'Submit Nomination';
+      $('book-delete').classList.toggle('hidden', !mine);
 
       // Prefill the form with the user's nomination (only when it changed, so typing isn't wiped).
       const form = $('book-form');
@@ -383,6 +387,18 @@
       }
       if (!data || !data.length) return toast('Nomination not found. Refresh and try again.');
       toast(mine ? 'Nomination updated' : 'Nomination accepted');
+      loadAll();
+    }
+
+    async function withdrawNomination() {
+      const mine = myNomination();
+      if (!mine) return;
+      if (!confirm(`Withdraw your nomination "${mine.title}"? It will also disappear from everyone's ballots.`)) return;
+      const { data, error } = await sb.from('books').delete().eq('id', mine.id).select();
+      if (error) return toast('Failed to withdraw nomination');
+      if (!data || !data.length) { toast('Nomination already gone'); return loadAll(); }
+      state.order = state.order.filter((id) => id !== mine.id);
+      toast('Nomination withdrawn');
       loadAll();
     }
 
@@ -583,6 +599,7 @@
       $('save-name').addEventListener('click', saveName);
       $('member-name').addEventListener('keydown', (e) => e.key === 'Enter' && saveName());
       $('book-form').addEventListener('submit', nominateBook);
+      $('book-delete').addEventListener('click', withdrawNomination);
       $('save-ballot').addEventListener('click', saveBallot);
       $('calc-mandate').addEventListener('click', async () => { await loadAll(); renderMandate(); });
       $('refresh').addEventListener('click', loadAll);
