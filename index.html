@@ -168,7 +168,7 @@
               <label for="book-pitch" class="lbl">Your pitch to the Committee</label>
               <textarea id="book-pitch" class="field" rows="3" maxlength="600"></textarea>
             </div>
-            <button class="btn" type="submit">Submit Nomination</button>
+            <button id="book-submit" class="btn" type="submit">Submit Nomination</button>
           </form>
 
           <h3 class="mb-3 mt-8 font-display text-2xl uppercase text-crimson">Nominated Works</h3>
@@ -326,14 +326,25 @@
 
     /* ======================= NOMINATIONS & BALLOT ==================== */
     const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const myNomination = () => state.name && state.books.find((b) => sameName(b.nominated_by, state.name));
 
     function renderBooks() {
-      // One nomination per person: swap the form for a note once this user has nominated.
-      const mine = state.name && state.books.find((b) => sameName(b.nominated_by, state.name));
-      $('book-form').classList.toggle('hidden', !!mine);
-      const locked = $('nomination-locked');
-      locked.classList.toggle('hidden', !mine);
-      if (mine) locked.textContent = `★ Your nomination is filed: ${mine.title}, by ${mine.author}`;
+      // One nomination per person: once this user has nominated, the form edits that nomination.
+      const mine = myNomination();
+      const note = $('nomination-locked');
+      note.classList.toggle('hidden', !mine);
+      if (mine) note.textContent = `★ Your nomination is filed: ${mine.title}, by ${mine.author}. Edit below to replace it.`;
+      $('book-submit').textContent = mine ? 'Update My Nomination' : 'Submit Nomination';
+
+      // Prefill the form with the user's nomination (only when it changed, so typing isn't wiped).
+      const form = $('book-form');
+      const key = mine ? `${mine.id}|${mine.title}|${mine.author}|${mine.pitch}` : '';
+      if (form.dataset.filledFor !== key) {
+        $('book-title').value = mine ? mine.title : '';
+        $('book-author').value = mine ? mine.author : '';
+        $('book-pitch').value = mine ? mine.pitch : '';
+        form.dataset.filledFor = key;
+      }
 
       const ul = $('books-list');
       if (!state.books.length) {
@@ -352,20 +363,26 @@
     async function nominateBook(e) {
       e.preventDefault();
       if (!requireName()) return;
-      const { error } = await sb.from('books').insert({
+      const fields = {
         title: $('book-title').value.trim(),
         author: $('book-author').value.trim(),
         pitch: $('book-pitch').value.trim(),
-        nominated_by: state.name,
-      });
+      };
+      const mine = myNomination();
+
+      // Overwrite the user's own nomination if they have one, otherwise create it.
+      const { data, error } = mine
+        ? await sb.from('books').update(fields).eq('id', mine.id).select()
+        : await sb.from('books').insert({ ...fields, nominated_by: state.name }).select();
+
       if (error) {
-        if (error.code !== '23505') return toast('Failed to submit nomination');
+        if (error.code !== '23505') return toast('Failed to save nomination');
         const onePerPerson = (error.message || '').includes('books_one_per_nominator');
-        toast(onePerPerson ? 'You have already nominated a book' : 'That book is already nominated');
+        toast(onePerPerson ? 'You already have a nomination. It is loaded below to edit.' : 'That book is already nominated');
         return loadAll();
       }
-      e.target.reset();
-      toast('Nomination accepted');
+      if (!data || !data.length) return toast('Nomination not found. Refresh and try again.');
+      toast(mine ? 'Nomination updated' : 'Nomination accepted');
       loadAll();
     }
 

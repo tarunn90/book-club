@@ -37,7 +37,8 @@ create unique index if not exists books_title_author_uniq
   on public.books (lower(title), lower(author));
 
 -- One nomination per person (case-insensitive on the name they entered).
--- To let someone re-nominate, delete their row in the Table Editor.
+-- People change their pick by editing their own nomination (see the update
+-- policy and column grants below), so no one ever needs a second row.
 create unique index if not exists books_one_per_nominator
   on public.books (lower(trim(nominated_by)));
 
@@ -76,8 +77,14 @@ create policy "avail update" on public.availability for update to anon using (tr
 
 drop policy if exists "books read"    on public.books;
 drop policy if exists "books insert"  on public.books;
+drop policy if exists "books update"  on public.books;
 create policy "books read"   on public.books for select to anon using (true);
 create policy "books insert" on public.books for insert to anon with check (true);
+create policy "books update" on public.books for update to anon using (true) with check (true);
+
+-- The public key may edit a nomination's content but never who nominated it.
+revoke update on public.books from anon;
+grant update (title, author, pitch) on public.books to anon;
 
 drop policy if exists "ballots read"   on public.ballots;
 drop policy if exists "ballots insert" on public.ballots;
