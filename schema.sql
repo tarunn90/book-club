@@ -9,8 +9,16 @@ create table if not exists public.meeting_dates (
   id            uuid primary key default gen_random_uuid(),
   proposed_for  timestamptz not null unique,
   proposed_by   text not null check (char_length(proposed_by) between 1 and 40),
+  selected      boolean not null default false,  -- host flips this to pick the date and close voting
   created_at    timestamptz not null default now()
 );
+
+-- For databases created before "selected" existed (no-op otherwise)
+alter table public.meeting_dates add column if not exists selected boolean not null default false;
+
+-- At most one date can be selected
+create unique index if not exists meeting_dates_one_selected
+  on public.meeting_dates (selected) where selected;
 
 -- 2) Availability: one row per (date, member) ---------------------------------
 create table if not exists public.availability (
@@ -72,8 +80,12 @@ drop policy if exists "avail read"    on public.availability;
 drop policy if exists "avail insert"  on public.availability;
 drop policy if exists "avail update"  on public.availability;
 create policy "avail read"   on public.availability for select to anon using (true);
-create policy "avail insert" on public.availability for insert to anon with check (true);
-create policy "avail update" on public.availability for update to anon using (true) with check (true);
+-- Availability voting closes as soon as the host marks a date as selected.
+create policy "avail insert" on public.availability for insert to anon
+  with check (not exists (select 1 from public.meeting_dates where selected));
+create policy "avail update" on public.availability for update to anon
+  using (not exists (select 1 from public.meeting_dates where selected))
+  with check (not exists (select 1 from public.meeting_dates where selected));
 
 drop policy if exists "books read"    on public.books;
 drop policy if exists "books insert"  on public.books;

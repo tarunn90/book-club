@@ -61,7 +61,20 @@ The website has no form for adding dates, and the database rejects date inserts 
 
 The site shows each date as a day only, in Pacific time, so enter every date at noon Pacific (`12:00:00-08` in winter, `12:00:00-07` from mid-March to early November). Noon keeps the day from shifting for anyone viewing in another timezone.
 
-Everyone else then sees the new date on the site and can mark their availability. Picking the winning date is done offline; the app only shows who can attend each date.
+Everyone else then sees the new date on the site and can mark their availability.
+
+### Selecting the winning date (closes voting)
+
+Picking the date is done offline. When the group has agreed, mark it in Supabase:
+
+- **Table Editor:** open `meeting_dates`, tick the `selected` box on the chosen row, and save.
+- **SQL Editor:**
+
+  ```sql
+  update public.meeting_dates set selected = true where proposed_for = '2027-02-20 12:00:00-08';
+  ```
+
+The site then shows that date as "Selected by the Party" at the top, dims the others, and removes the availability buttons. The database also stops accepting availability changes, so voting really is closed. Only one date can be selected at a time, so to change it, untick the old one first (set `selected = false`). Unselecting everything reopens voting.
 
 ## How the vote works
 

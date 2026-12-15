@@ -138,7 +138,7 @@
         <h2 class="font-display text-3xl uppercase sm:text-4xl">★ Schedule the Next Committee Meeting</h2>
       </div>
       <div class="p-5">
-        <p class="mb-4 text-lg">The Chairman proposes the dates. Mark the ones you can attend, and the most-attended date glows with the Party's favour.</p>
+        <p id="dates-intro" class="mb-4 text-lg"></p>
         <div id="dates-list" class="grid gap-4 sm:grid-cols-2"></div>
       </div>
     </section>
@@ -293,37 +293,63 @@
       }
       const counts = state.dates.map((d) => state.availability.filter((a) => a.date_id === d.id && a.available).length);
       const best = Math.max(...counts);
+      const closed = votingClosed();
 
-      box.innerHTML = state.dates.map((d, i) => {
+      // The selected date goes first; the rest keep their order.
+      const ordered = state.dates.map((d, i) => ({ d, i })).sort((a, b) => Number(b.d.selected) - Number(a.d.selected));
+
+      box.innerHTML = ordered.map(({ d, i }) => {
         const rows = state.availability.filter((a) => a.date_id === d.id && a.available);
         const mine = rows.some((r) => r.member_name === state.name);
-        const isBest = best > 0 && counts[i] === best;
+        const isBest = !closed && best > 0 && counts[i] === best;
+        const chips = `<div class="mt-1 flex min-h-[1.75rem] flex-wrap gap-1">${rows.map((r) => `<span class="chip">${esc(r.member_name)}</span>`).join('')}</div>`;
+        const tally = `<p class="mt-2 font-display text-lg uppercase text-crimson">${counts[i]} comrade${counts[i] === 1 ? '' : 's'} available</p>`;
+
+        if (d.selected) {
+          return `
+            <article class="sunburst border-4 border-ink bg-[#F7D9A8] p-5 text-center sm:col-span-2">
+              <span class="stamp inline-block px-3 py-1 font-display text-lg uppercase">★ Selected by the Party ★</span>
+              <h3 class="mt-3 font-display text-4xl uppercase leading-tight sm:text-5xl">${esc(fmtMeetingDay(d.proposed_for))}</h3>
+              ${tally}
+              <div class="flex flex-wrap justify-center gap-1">${rows.map((r) => `<span class="chip">${esc(r.member_name)}</span>`).join('')}</div>
+            </article>`;
+        }
         return `
-          <article class="border-4 border-ink p-4 ${isBest ? 'bg-[#F7D9A8]' : 'bg-[#FBF7EA]'}">
+          <article class="border-4 border-ink p-4 ${closed ? 'bg-[#EDE5CB] opacity-60' : isBest ? 'bg-[#F7D9A8]' : 'bg-[#FBF7EA]'}">
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-display text-2xl uppercase leading-tight">${esc(fmtMeetingDay(d.proposed_for))}</h3>
               ${isBest ? '<span class="stamp px-2 font-display text-sm uppercase">Favoured</span>' : ''}
             </div>
             <p class="text-sm uppercase opacity-70">Proposed by ${esc(d.proposed_by)}</p>
-            <p class="mt-2 font-display text-lg uppercase text-crimson">${counts[i]} comrade${counts[i] === 1 ? '' : 's'} available</p>
-            <div class="mt-1 flex min-h-[1.75rem] flex-wrap gap-1">
-              ${rows.map((r) => `<span class="chip">${esc(r.member_name)}</span>`).join('')}
-            </div>
-            <button class="btn btn-sm mt-3 ${mine ? '' : 'btn-ghost'}" data-toggle-date="${d.id}">
-              ${mine ? '✔ I can attend' : '✘ Not marked'}
-            </button>
+            ${tally}
+            ${chips}
+            ${closed
+              ? '<p class="mt-3 text-sm uppercase opacity-70">Not selected</p>'
+              : `<button class="btn btn-sm mt-3 ${mine ? '' : 'btn-ghost'}" data-toggle-date="${d.id}">${mine ? '✔ I can attend' : '✘ Not marked'}</button>`}
           </article>`;
       }).join('');
     }
 
+    const votingClosed = () => state.dates.some((d) => d.selected);
+
+    function renderDatesIntro() {
+      $('dates-intro').textContent = votingClosed()
+        ? 'Date voting is closed. The Party has spoken.'
+        : "The Chairman proposes the dates. Mark the ones you can attend, and the most-attended date glows with the Party's favour.";
+    }
+
     async function toggleAvailability(dateId) {
       if (!requireName()) return;
+      if (votingClosed()) return toast('Date voting is closed');
       const existing = state.availability.find((a) => a.date_id === dateId && a.member_name === state.name);
       const { error } = await sb.from('availability').upsert(
         { date_id: dateId, member_name: state.name, available: !(existing && existing.available), updated_at: new Date().toISOString() },
         { onConflict: 'date_id,member_name' }
       );
-      if (error) return toast('Failed to record availability');
+      if (error) {
+        toast('Failed to record availability. Voting may have just closed.');
+        return loadAll();
+      }
       loadAll();
     }
 
@@ -575,6 +601,7 @@
 
     /* ============================ WIRING ============================ */
     function renderAll() {
+      renderDatesIntro();
       renderDates();
       renderBooks();
       renderBallot();
